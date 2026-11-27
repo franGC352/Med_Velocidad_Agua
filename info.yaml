@@ -3,7 +3,7 @@ project:
   title:        "medidor_velocidad"      # Project title
   author:       "Francisco Garcia C"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  ""      # One line description of what your project does
+  description:  "Seccion para incorporar un sensor medidor de velocidad con el objetivo de establecer dos alarmas asociadas a los puntos criticos de velocidad Bajo/Alto"      # One line description of what your project does
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
 
