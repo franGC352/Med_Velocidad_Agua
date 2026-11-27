@@ -4,7 +4,7 @@
  * Fecha: 27/11/2026
  */
 
-module medidor_velocidad (
+module tt_um_medidor_velocidad (
 
     input wire clk,
     input wire rst_n,
