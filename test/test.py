@@ -1,40 +1,78 @@
 # SPDX-FileCopyrightText: © 2024 Tiny Tapeout
 # SPDX-License-Identifier: Apache-2.0
+# Autor: Francisco
+# Pruebas del medidor de velocidad del agua
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles
+from cocotb.triggers import ClockCycles, FallingEdge
 
 
 @cocotb.test()
 async def test_project(dut):
-    dut._log.info("Start")
 
-    # Set the clock period to 10 us (100 KHz)
-    clock = Clock(dut.clk, 10, unit="us")
+    dut._log.info("Iniciando pruebas")
+
+    # Generar reloj de 100 kHz
+    clock = Clock(dut.clk, 10, units="us")
     cocotb.start_soon(clock.start())
 
-    # Reset
-    dut._log.info("Reset")
+    # Condiciones iniciales
     dut.ena.value = 1
     dut.ui_in.value = 0
     dut.uio_in.value = 0
     dut.rst_n.value = 0
+
     await ClockCycles(dut.clk, 10)
+    await FallingEdge(dut.clk)
+
+    # Comprobar reinicio
+    assert int(dut.uo_out.value) == 0
+    assert int(dut.uio_out.value) == 0
+
+    # Desactivar reinicio
     dut.rst_n.value = 1
 
-    dut._log.info("Test project behavior")
+    # Velocidad, alarma baja, alarma alta
+    pruebas = [
+        (0,   1, 0),
+        (10,  1, 0),
+        (19,  1, 0),
+        (20,  0, 0),
+        (50,  0, 0),
+        (100, 0, 0),
+        (150, 0, 0),
+        (151, 0, 1),
+        (180, 0, 1),
+        (255, 0, 1),
+        (80,  0, 0)
+    ]
 
-    # Set the input values you want to test
-    dut.ui_in.value = 20
-    dut.uio_in.value = 30
+    for velocidad, baja, alta in pruebas:
 
-    # Wait for one clock cycle to see the output values
-    await ClockCycles(dut.clk, 1)
+        # Introducir velocidad
+        dut.ui_in.value = velocidad
 
-    # The following assersion is just an example of how to check the output values.
-    # Change it to match the actual expected output of your module:
-    assert dut.uo_out.value == 50
+        await ClockCycles(dut.clk, 2)
+        await FallingEdge(dut.clk)
 
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
+        # Leer salidas
+        velocidad_actual = int(dut.uo_out.value)
+        alarmas = int(dut.uio_out.value)
+
+        alarma_baja = alarmas & 1
+        alarma_alta = (alarmas >> 1) & 1
+
+        # Comprobar resultados
+        assert velocidad_actual == velocidad
+        assert alarma_baja == baja
+        assert alarma_alta == alta
+        assert int(dut.uio_oe.value) == 3
+
+        dut._log.info(
+            f"Velocidad: {velocidad_actual} cm/s | "
+            f"Alarma baja: {alarma_baja} | "
+            f"Alarma alta: {alarma_alta}"
+        )
+
+    dut._log.info("TODAS LAS PRUEBAS CORRECTAS")
