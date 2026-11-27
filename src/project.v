@@ -1,25 +1,35 @@
+
 /*
- * Autor: Francisco Garcia C
+ * Autor: Francisco
  * Proyecto: Medidor de velocidad del agua
  * Fecha: 27/11/2026
  */
 
+`default_nettype none
+
 module tt_um_medidor_velocidad (
 
-    input wire clk,
-    input wire rst_n,
-    input wire [7:0] velocidad_in,
+    input  wire [7:0] ui_in,
+    output wire [7:0] uo_out,
+    input  wire [7:0] uio_in,
+    output wire [7:0] uio_out,
+    output wire [7:0] uio_oe,
+    input  wire       ena,
+    input  wire       clk,
+    input  wire       rst_n
 
-    output reg [7:0] velocidad_actual,
-    output reg alarma_baja,
-    output reg alarma_alta
 );
 
-    // Valores criticos de velocidad en cm/s
-    parameter [7:0] VEL_MIN = 8'd20;
-    parameter [7:0] VEL_MAX = 8'd150;
+    // Limites de velocidad en cm/s
+    localparam [7:0] VEL_MIN = 8'd20;
+    localparam [7:0] VEL_MAX = 8'd150;
 
-    // Registro de velocidad y evaluacion de alarmas
+    // Registros internos
+    reg [7:0] velocidad_actual;
+    reg alarma_baja;
+    reg alarma_alta;
+
+    // Procesamiento de velocidad
     always @(posedge clk or negedge rst_n) begin
 
         if (!rst_n) begin
@@ -30,22 +40,28 @@ module tt_um_medidor_velocidad (
 
         end else begin
 
-            // Actualizar la velocidad del agua
-            velocidad_actual <= velocidad_in;
+            // Registrar velocidad actual
+            velocidad_actual <= ui_in;
 
-            // Evaluar velocidad baja
-            if (velocidad_in < VEL_MIN)
-                alarma_baja <= 1'b1;
-            else
-                alarma_baja <= 1'b0;
+            // Alarma de velocidad baja
+            alarma_baja <= (ui_in < VEL_MIN);
 
-            // Evaluar velocidad alta
-            if (velocidad_in > VEL_MAX)
-                alarma_alta <= 1'b1;
-            else
-                alarma_alta <= 1'b0;
+            // Alarma de velocidad alta
+            alarma_alta <= (ui_in > VEL_MAX);
 
         end
     end
+
+    // Salidas de velocidad
+    assign uo_out = velocidad_actual;
+
+    // Salidas de alarmas
+    assign uio_out = {6'b000000, alarma_alta, alarma_baja};
+
+    // Configurar UIO 0 y UIO 1 como salidas
+    assign uio_oe = 8'b00000011;
+
+    // Evitar advertencias por entradas no utilizadas
+    wire _unused = &{ena, uio_in, 1'b0};
 
 endmodule
