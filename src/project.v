@@ -1,6 +1,7 @@
 /*
- * Copyright (c) 2024 Your Name
- * SPDX-License-Identifier: Apache-2.0
+ * Autor: Francisco Garcia C
+ * Proyecto: Medidor de velocidad del agua
+ * Fecha: 27/11/2026
  */
 
 module medidor_velocidad (
@@ -14,7 +15,7 @@ module medidor_velocidad (
     output reg alarma_alta
 );
 
-    // Limites de velocidad en cm/s
+    // Valores criticos de velocidad en cm/s
     parameter [7:0] VEL_MIN = 8'd20;
     parameter [7:0] VEL_MAX = 8'd150;
 
